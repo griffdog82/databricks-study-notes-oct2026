@@ -23,12 +23,20 @@ What is Lakebase?
 
 - Lakebase is the hub for managing frontend applications
 
+#### Compute vs Control Plane
+
+
 ### Control Plane
 
-- Includes webUI, cluster management, workflows, notebooks
+- Hosts the web UI and manages cluster configuration, job scheduling, and notebook management
+### Compute Plane
+- This is where your data is processed.
+- There are two types of compute planes
+  ## Serverless Compute (runs in Databricks-managed environment, outside your customer cloud account)
+  ## Classic Compute Plane (runs in your customer cloud account (usually Azure/AWS) Account)
 
-Compute and storage will always be in your customer cloud account (i.e. like the systems you work on at work)
-
+  
+  
 *[Image in the Notion page, not copied]*
 
 ### Lakeflow
@@ -84,14 +92,30 @@ Let's go through the three types of connectors
 ### Batch Ingestion
 
 - Recall there are two methods to doing this
+1. SQL Statement
+- CREATE TABLE AS SELECT
+    - Creates and populates a table from query results
+      ```sql
+   CREATE TABLE main.bronze.sales
+   USING DELTA
+   AS SELECT *
+   FROM read_files(
+       '/Volumes/main/raw/sales_files/',
+       format => 'csv',
+       header => true
+   );
 
-1.	SQL Statement
+3.	Python Method
 
-1.	CREATE TABLE AS SELECT
+- df = (
+    spark.read
+    .format("csv")
+    .option("header", "true")
+    .option("inferSchema", "true")
+    .load("/Volumes/main/raw/sales_files/")
+)
 
-2.	Python Method
-
-1.	spark.read.load()
+df.write.format("delta").saveAsTable("main.bronze.sales")
 
 Key Note: Why do a batch ingestion?
 
