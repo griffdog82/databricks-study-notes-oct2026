@@ -95,19 +95,19 @@ Let's go through the three types of connectors
 1. SQL Statement
 - CREATE TABLE AS SELECT
     - Creates and populates a table from query results
-      ```sql
-   CREATE TABLE main.bronze.sales
-   USING DELTA
-   AS SELECT *
-   FROM read_files(
-       '/Volumes/main/raw/sales_files/',
-       format => 'csv',
-       header => true
-   );
-
-3.	Python Method
-
-- df = (
+```
+sql CREATE TABLE main.bronze.sales
+ USING DELTA
+ AS SELECT *
+ FROM read_files(
+     '/Volumes/main/raw/sales_files/',
+     format => 'csv',
+     header => true
+ );
+```
+2. Python Method
+```
+df = (
     spark.read
     .format("csv")
     .option("header", "true")
@@ -116,7 +116,7 @@ Let's go through the three types of connectors
 )
 
 df.write.format("delta").saveAsTable("main.bronze.sales")
-
+```
 Key Note: Why do a batch ingestion?
 
 If your data is a) small to moderate volume and b) not real-time, batch ingestion is fine. Easy to prepare in terms of time and complexity
