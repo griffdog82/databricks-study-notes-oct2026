@@ -54,6 +54,14 @@ Recall there are three components
 
 ## Connectors and Ingestion Types
 
+### Lakeflow Connect (Types of Connectors)
+
+- Connectors are the actual methods data gets into the system
+- So you can
+  - Upload files directly
+  - Use a standard connector (i.e. using batch, incremental batch, streaming)
+- Managed Connectors
+
 ### Managed Connectors
 
 - Low-code/no-code fully managed by Databricks
@@ -75,17 +83,6 @@ These are only run as scheduled runs, and support the following history tracking
 - SCD_TYPE_1 → Overwrites the existing row in the destination table with the latest source row. The destination table preserves no history.
 - SCD_TYPE_2 → Adds metadata tracking, so each version of the table is tracked.
 - APPEND_ONLY → Appends new data only; no merging or overwriting.
-
-### Lakeflow Connect (Types of Connectors)
-
-- Connectors are the actual methods data gets into the system
-- So you can
-  - Upload files directly
-  - Use a standard connector (i.e. using batch, incremental batch, streaming)
-- Managed Connectors
-  - You can ingest data directly into the lakehouse
-  - **Quick ref:** Managed (no-code) connectors = SaaS connectors (Salesforce, Workday, etc.) + Database connectors (CDC/query-based, e.g. SQL Server).
-  - Auto Loader is a Standard connector, not managed — it needs streaming code. COPY INTO and CTAS are SQL commands for file ingestion, not connectors at all.
 
 Let's go through the three types of connectors
 
@@ -152,19 +149,17 @@ Recall that there are three methods to doing this
 
 1.	CREATE OR REFRESH STREAMING TABLE
 
-What type of connectors do
-
 #### COPY INTO
 
 - Batch Ingestion. COPY INTO's upgrade/recommended alternative is CREATE STREAMING TABLE SQL
 
 #### AUTO LOADER
 
+- Best Possible Description of Autoloader: Auto loader monitors a source location, in which files accumulate, to identify and ingest only new arriving files. Files already ingested in previous runs are skipped.
 - (Spark Declarative Pipeline) → Spark Structured Streaming → Supports Python and SQL (via Declarative Pipelines), handles schema evolution
 - If a column is added via Autoloader's schema evolution feature (i.e. down the line), any old records will record NULL for the value (as the new column didn't exist for them), any new records populate correctly
   - For instance, if a new column called discount is added to a table, AUTO LOADER will add this column to the table, with a caveat.
   - (No Backfilling) Any previous records that did not have info for discount (i.e. null) will be set to null; new records will have the null column completed
-- Best Possible Description of Autoloader: Auto loader monitors a source location, in which files accumulate, to identify and ingest only new arriving files. Files already ingested in previous runs are skipped.
 
 ### Streaming Ingestion
 
@@ -173,8 +168,6 @@ What type of connectors do
   - Micro-batching is used when you don't want to overtax your system; i.e. get more system efficiency in exchange for a higher latency
 
 ### Ingestion Methods at a Glance
-
-Feature, CREATE TABLE AS (CTAS) + spark.read, COPY INTO, Auto Loader
 
 #### Ingestion Methods
 
@@ -193,7 +186,7 @@ Feature, CREATE TABLE AS (CTAS) + spark.read, COPY INTO, Auto Loader
   - Streaming
     - Continuously load micro batches of data at very short, frequent intervals
     - Ideal for streaming sources such as
-    - Kafka, Amazon Kinesis, Google Pub/Sub
+    - Kafka and RabbitMQ
 
 #### Long story short
 
